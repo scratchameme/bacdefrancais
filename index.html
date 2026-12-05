@@ -1,174 +1,223 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <title>Révisions Rimbaud – Fiches & Quiz</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    body { font-family: 'Segoe UI', sans-serif; margin: 0; background: linear-gradient(135deg,#ece9e6,#fff); }
-    header { background:#2c2c54; color:#fff; padding:20px; text-align:center; }
-    nav { display:flex; justify-content:center; gap:10px; margin:20px 0; }
-    nav button { padding:10px 20px; border:none; border-radius:20px; cursor:pointer; background:#40407a; color:#fff; font-weight:bold; }
-    nav button:hover { background:#706fd3; }
-    section { max-width:900px; margin:auto; }
-    .card { background:#fff; padding:20px; margin-bottom:20px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,.08); }
-    label { display:block; margin-top:10px; font-weight:600; }
-    input, textarea, select, button { width:100%; margin-top:5px; padding:10px; border-radius:8px; border:1px solid #ccc; }
-    textarea { resize:vertical; }
-    .hidden { display:none; }
-    .fiche-item { margin-bottom:8px; }
-    .fiche-item button { width:auto; margin-left:5px; padding:4px 8px; }
-    .good { color:#218c74; font-weight:bold; }
-    .bad { color:#b33939; font-weight:bold; }
-    .compare { background:#f1f2f6; padding:10px; border-radius:8px; margin-top:10px; }
-  </style>
-</head>
-<body>
-
-<header>
-  <h1>📘 Révisions – Arthur Rimbaud</h1>
-  <p>Fiches personnalisées & quiz intelligent</p>
-</header>
-
-<nav>
-  <button onclick="showSection('data')">📂 Fiches</button>
-  <button onclick="showSection('quiz')">📝 Test</button>
-</nav>
-
-<section id="data" class="card">
-  <h2>Créer / Gérer les fiches</h2>
-
-  <label>Catégorie
-    <select id="category">
-      <option>Poème</option>
-      <option>Citation</option>
-      <option>Définition</option>
-      <option>Date / Contexte</option>
-    </select>
-  </label>
-
-  <label>Question
-    <input id="questionInput" />
-  </label>
-
-  <label>Réponse
-    <textarea id="answerInput"></textarea>
-  </label>
-
-  <button onclick="addCard()">➕ Enregistrer</button>
-
-  <hr>
-
-  <button onclick="exportCards()">📤 Exporter les fiches</button>
-  <input type="file" id="importFile" accept="application/json" onchange="importCards(event)" />
-
-  <h3>Fiches enregistrées</h3>
-  <div id="dataList"></div>
-</section>
-
-<section id="quiz" class="card hidden">
-  <h2>Test de révision</h2>
-  <p id="progress"></p>
-  <div id="quizBox"></div>
-</section>
-
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes révisions · Fiches et tests</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--bg:#f5f4ef;--paper:#fffefa;--ink:#242d2a;--muted:#586861;--line:#d3d9d2;--accent:#245a47;--on:#fff;--soft:#eaf1e9;--bad:#9d3e2d}
+:root[data-night]{color-scheme:dark;--bg:#171c1a;--paper:#202724;--ink:#eef1e8;--muted:#b0beb5;--line:#425149;--accent:#a1d4ae;--on:#15251c;--soft:#303e34;--bad:#ffa595}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:32px 20px 60px}header,.bar,.actions,.fields,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.55rem}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:18px 0}nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none}nav button[aria-current=page]{border-color:var(--accent);color:var(--accent)}
+article{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,30px);margin:14px 0}
+button,.upload,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 12px}
+button,.upload{cursor:pointer}button:hover,.upload:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.primary:hover{background:var(--accent);filter:brightness(.93)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+form>label,.fields label{display:grid;gap:4px}form{display:grid;gap:14px}.fields label{flex:1;min-width:145px}textarea,input:not([type=checkbox]),select{width:100%;min-width:0}textarea{resize:vertical;min-height:84px}
+small,.muted{color:var(--muted)}.row{border-top:1px solid var(--line);padding:14px 0;align-items:flex-start}.copy{flex:1;min-width:120px}.copy p,.response{white-space:pre-wrap;overflow-wrap:anywhere}.row button{padding:5px 8px;font-size:.88rem}.row .actions{gap:4px}.grip{cursor:grab;color:var(--muted);touch-action:none}.over{box-shadow:inset 0 2px var(--accent)}.good{color:var(--accent)}.bad{color:var(--bad)}
+fieldset{margin:12px 0;border:1px solid var(--line);border-radius:10px}fieldset label{display:inline-flex;align-items:center;gap:5px;padding:5px}.block{display:grid;gap:14px}.review{border-top:1px solid var(--line);padding-top:10px}.score{font:2.2rem Georgia,serif}.pill{font-size:.85rem;color:var(--muted)}
+[hidden]{display:none!important}@media(max-width:550px){main{padding:16px 12px}.row .actions{flex-basis:100%;margin-left:24px}.actions{gap:6px}header button{font-size:.88rem}}
+#editor small{font-weight:normal}.cloze{line-height:2.65;overflow-wrap:anywhere}.gap{display:inline-flex;align-items:baseline;gap:.28em;vertical-align:baseline;max-width:100%}.gap input{width:var(--width);max-width:55vw;padding:3px 6px;border:0;border-bottom:2px solid var(--accent);border-radius:4px 4px 0 0;background:var(--soft)}.gap small{font-size:.8em}#preview{white-space:pre-wrap;overflow-wrap:anywhere}
+#question{min-height:2.7em;line-height:1.5;resize:none;overflow:hidden}
+</style></head><body><main>
+<header><h1>Mes révisions</h1><label><input id="night" type="checkbox" role="switch"> Mode nuit</label></header>
+<nav aria-label="Navigation"><button id="tabCards" aria-current="page">Fiches</button><button id="tabTest">Test</button></nav>
+<section id="cardsView">
+<article><form id="editor"><h2 id="editorTitle">Nouvelle fiche</h2>
+<div class="fields"><label>Matière<select id="subject"><option>Français</option><option>Philosophie</option></select></label><label>Catégorie<select id="category"></select></label></div>
+<label>Type<select id="type"><option value="normal">Normale</option><option value="cloze">À trou</option></select></label>
+<small class="muted" id="clozeHelp" hidden>Sépare les champs par une virgule. Pour « la nature humaine », écris __ ______ _______ ou un seul trait continu.</small>
+<label>Question<textarea id="question" rows="1" required></textarea></label><p class="muted" id="preview" hidden></p><label>Réponse<textarea id="answer" required></textarea></label>
+<div class="actions"><button class="primary" id="submitCard">Enregistrer</button><button id="cancel" type="button" hidden>Annuler</button></div></form></article>
+<article><div class="bar"><h2>Fiches enregistrées</h2><span id="count" class="pill"></span></div>
+<p class="muted" id="listHint"></p><div id="list"></div>
+<div class="actions"><button id="exportBtn">Exporter les fiches</button><button id="importBtn">Importer un fichier</button><input id="file" type="file" accept=".json,application/json" hidden></div></article></section>
+<section id="testView" hidden><article class="block" id="testBox"></article></section>
+<p role="status" id="status"></p></main>
 <script>
-  let cards = JSON.parse(localStorage.getItem('rimbaud_cards') || '[]');
-  let quiz = [];
-  let index = 0;
-  let score = 0;
-  let history = [];
-
-  function save(){ localStorage.setItem('rimbaud_cards', JSON.stringify(cards)); }
-
-  function showSection(id) {
-    document.getElementById('data').classList.add('hidden');
-    document.getElementById('quiz').classList.add('hidden');
-    document.getElementById(id).classList.remove('hidden');
-    if (id === 'quiz') startQuiz();
+'use strict';
+const byId=id=>document.getElementById(id);
+const subjects={'Français':['Poème','Citation','Définition','Date / Contexte'],'Philosophie':['Conscience','Inconscient','Nature','Technique','Devoir','Bonheur']};
+const storageKey='rimbaud_cards';
+let cards=[],editing=null,dragged=null,needsSetup=true;
+let round=[],position=0,attempts=[],roundNumber=1;
+function element(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node}
+function button(label,action,cls){const b=element('button',label,cls);b.type='button';b.onclick=action;return b}
+function announce(text){byId('status').textContent=text}
+// Une annotation de longueur déjà saisie est recalculée depuis les tirets.
+function answers(card){return card.answer.split(',').map(part=>part.trim())}
+function parseGaps(card){
+  const marks=Array.from(card.question.matchAll(/(_+)(?:[ \t]*\(\d+\))?/g),m=>({
+    start:m.index,end:m.index+m[0].length,length:m[1].length
+  }));
+  const parts=answers(card);
+  if(!marks.length||parts.some(part=>!part)||parts.length>marks.length)return {marks};
+  // Une expression peut être représentée par un seul trait ou un trait par mot.
+  const failed=new Set();
+  function assign(part,first){
+    if(part===parts.length)return first===marks.length?[]:null;
+    const key=part+','+first;
+    if(failed.has(key))return null;
+    const words=parts[part].split(/\s+/).length;
+    for(const count of new Set([words,1])){
+      const last=first+count-1;
+      if(last>=marks.length||marks.length-last-1<parts.length-part-1)continue;
+      let adjacent=true;
+      for(let j=first;j<last;j++){
+        if(!/^\s+$/.test(card.question.slice(marks[j].end,marks[j+1].start))){adjacent=false;break}
+      }
+      if(!adjacent)continue;
+      const rest=assign(part+1,last+1);
+      if(rest)return [{start:marks[first].start,end:marks[last].end,length:marks.slice(first,last+1).reduce((sum,m)=>sum+m.length,0)},...rest];
+    }
+    failed.add(key);return null;
   }
-
-  function addCard(){
-    const q = questionInput.value.trim();
-    const a = answerInput.value.trim();
-    if(!q||!a) return;
-    cards.push({ category:category.value, question:q, answer:a });
-    save(); questionInput.value=''; answerInput.value=''; renderCards();
+  return {marks,groups:assign(0,0)};
+}
+function gapHint(answer,length){
+  const words=(answer||'').trim().normalize('NFC').split(/\s+/u);
+  if(words.length===1)return String(length);
+  return words.length+' mots · '+words.map(word=>Array.from(word).length).join(' + ');
+}
+function annotated(card){
+  if(card.type!=='cloze')return card.question;
+  const {marks,groups}=parseGaps(card);
+  let text='',offset=0;
+  const parts=answers(card);
+  for(const [i,gap] of (groups||marks).entries()){
+    const hint=gapHint(groups?parts[i]:'',gap.length);
+    text+=card.question.slice(offset,gap.start)+'_'.repeat(gap.length)+' ('+hint+')';offset=gap.end;
   }
-
-  function deleteCard(i){ cards.splice(i,1); save(); renderCards(); }
-
-  function renderCards(){
-    dataList.innerHTML='';
-    cards.forEach((c,i)=>{
-      dataList.innerHTML+=`<div class='fiche-item'><strong>[${c.category}]</strong> ${c.question} → ${c.answer}<button onclick='deleteCard(${i})'>🗑️</button></div>`;
-    });
-  }
-
-  function exportCards(){
-    const blob = new Blob([JSON.stringify(cards,null,2)], {type:'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'fiches_rimbaud.json';
-    a.click();
-  }
-
-  function importCards(e){
-    const file = e.target.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try{
-        const data = JSON.parse(reader.result);
-        if(Array.isArray(data)){
-          cards = data; save(); renderCards();
-          alert('Fiches importées avec succès');
-        }
-      }catch{ alert('Fichier invalide'); }
-    };
-    reader.readAsText(file);
-  }
-
-  function shuffle(a){ return a.sort(()=>Math.random()-.5); }
-
-  function startQuiz(){ quiz=shuffle([...cards]); index=0; score=0; history=[]; nextQuestion(); }
-
-  function normalize(s){ return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,''); }
-
-  function nextQuestion(){
-    if(index>=quiz.length) return endQuiz();
-    progress.textContent = `${index}/${quiz.length} questions`;
-    quizBox.innerHTML = `<p><strong>${quiz[index].question}</strong></p><textarea id='userAnswer'></textarea><button onclick='checkAnswer()'>Valider</button>`;
-  }
-
-  function checkAnswer(){
-    const user = userAnswer.value;
-    const correct = quiz[index].answer;
-    const isGood = normalize(user)===normalize(correct);
-    if(isGood) score++;
-    history.push({question:quiz[index].question,user,correct,isGood});
-    quizBox.innerHTML = `
-      <p class='${isGood?'good':'bad'}'>${isGood?'✅ Bonne réponse':'❌ Mauvaise réponse'}</p>
-      <div class='compare'><strong>Ta réponse :</strong><br>${user||'(vide)'}<br><br><strong>Bonne réponse :</strong><br>${correct}</div>
-      <button onclick='override(${history.length-1})'>Forcer comme bonne</button>
-      <button onclick='continueQuiz()'>Continuer</button>`;
-  }
-
-  function override(i){ if(!history[i].isGood) score++; history[i].isGood=true; continueQuiz(); }
-
-  function continueQuiz(){ index++; nextQuestion(); }
-
-  function endQuiz(){
-    const p = Math.round(score/quiz.length*100);
-    quizBox.innerHTML = `<h3>Résultat : ${p}%</h3>`;
-    history.forEach(h=>{
-      quizBox.innerHTML += `<p class='${h.isGood?'good':'bad'}'><strong>${h.question}</strong><br>Ta réponse : ${h.user||'(vide)'}<br>Bonne réponse : ${h.correct}</p>`;
-    });
-    progress.textContent = `${quiz.length}/${quiz.length} questions`;
-  }
-
-  renderCards();
-</script>
-
-</body>
-</html>
+  return text+card.question.slice(offset);
+}
+function clozeError(card){
+  if(card.type!=='cloze')return '';
+  const {marks,groups}=parseGaps(card);
+  if(!marks.length)return 'Ajoute au moins un trou avec des caractères _.';
+  return groups?'':'Vérifie les virgules et les traits. Pour une expression, utilise un seul trait ou un groupe de traits par mot.';
+}
+function resizeQuestion(){
+  const field=byId('question');
+  if(!field.clientWidth)return;
+  field.style.height='auto';
+  field.style.height=(field.scrollHeight+field.offsetHeight-field.clientHeight)+'px';
+}
+window.addEventListener('resize',resizeQuestion);
+byId('tabCards').addEventListener('click',()=>requestAnimationFrame(resizeQuestion));
+function updatePreview(){
+  resizeQuestion();
+  const type=byId('type').value,question=byId('question').value;
+  byId('clozeHelp').hidden=type!=='cloze';
+  byId('preview').hidden=type!=='cloze'||!question.includes('_');
+  byId('preview').textContent=annotated({type,question,answer:byId('answer').value});
+  byId('answer').setCustomValidity('');byId('question').setCustomValidity('');
+}
+byId('type').onchange=updatePreview;byId('question').oninput=updatePreview;byId('answer').oninput=updatePreview;
+function normalizeCards(data){
+  if(!Array.isArray(data))throw Error();
+  return data.map(c=>{
+    if(!c||!['question','answer','category'].every(k=>typeof c[k]==='string'&&c[k].trim()))throw Error();
+    const subject=c.subject??'Français';
+    if(!Object.hasOwn(subjects,subject))throw Error();
+    const card={...c,subject,type:c.type??'normal'};if(!['normal','cloze'].includes(card.type)||clozeError(card))throw Error();return card;
+  });
+}
+function commit(next){try{localStorage.setItem(storageKey,JSON.stringify(next))}catch{announce('Enregistrement impossible dans ce navigateur.');return false}cards=next;needsSetup=true;renderList();return true}
+try{cards=normalizeCards(JSON.parse(localStorage.getItem(storageKey)||'[]'))}catch{announce('Les fiches sauvegardées sont illisibles. Tu peux importer une sauvegarde JSON.')}
+function setNight(value){document.documentElement.toggleAttribute('data-night',value);byId('night').checked=value}
+try{setNight(localStorage.getItem('revision_nuit')==='oui')}catch{}
+byId('night').onchange=e=>{setNight(e.target.checked);try{localStorage.setItem('revision_nuit',e.target.checked?'oui':'non')}catch{}};
+function categories(value){const names=[...subjects[byId('subject').value]];if(value&&!names.includes(value))names.push(value);byId('category').replaceChildren(...names.map(x=>new Option(x,x)));if(value)byId('category').value=value}
+byId('subject').onchange=()=>categories();
+function clearEditor(){editing=null;byId('question').value='';updatePreview();byId('answer').value='';byId('editorTitle').textContent='Nouvelle fiche';byId('submitCard').textContent='Enregistrer';byId('cancel').hidden=true}
+function edit(c){editing=c;byId('subject').value=c.subject;categories(c.category);byId('question').value=c.question;byId('answer').value=c.answer;byId('type').value=c.type;updatePreview();byId('editorTitle').textContent='Modifier la fiche';byId('submitCard').textContent='Enregistrer les modifications';byId('cancel').hidden=false;byId('question').focus()}
+byId('cancel').onclick=clearEditor;
+byId('editor').onsubmit=e=>{e.preventDefault();const q=byId('question').value.trim(),a=byId('answer').value.trim();if(!q||!a){announce('Complète la question et la réponse.');return}
+  const c={...editing,subject:byId('subject').value,category:byId('category').value,type:byId('type').value,question:q,answer:a};
+  const error=clozeError(c);if(error){const field=byId(q.includes('_')?'answer':'question');field.setCustomValidity(error);field.reportValidity();return}
+  if(commit(editing?cards.map(x=>x===editing?c:x):[...cards,c])){clearEditor();announce('Fiche enregistrée.')}
+};
+function move(c,target){const from=cards.indexOf(c);if(from<0||target<0||target>=cards.length||from===target)return;const next=[...cards];next.splice(from,1);next.splice(target,0,c);commit(next)}
+function renderList(){
+ const list=byId('list');list.replaceChildren();byId('count').textContent=cards.length+' fiche'+(cards.length===1?'':'s');
+ byId('listHint').textContent=cards.length?'Glisse une fiche pour la déplacer. Double-clique sur son texte pour la modifier.':'Ta première fiche apparaîtra ici.';
+ byId('exportBtn').disabled=!cards.length;
+ cards.forEach((c,i)=>{
+   const row=element('div',undefined,'row'),grip=element('span','⠿','grip'),copy=element('div',undefined,'copy'),actions=element('div',undefined,'actions');
+   grip.draggable=true;grip.title='Glisser pour déplacer';grip.ondragstart=e=>{dragged=c;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'};
+   grip.ondragend=()=>{dragged=null;list.querySelectorAll('.over').forEach(n=>n.classList.remove('over'))};
+   row.ondragover=e=>{if(dragged){e.preventDefault();row.classList.add('over')}};row.ondragleave=()=>row.classList.remove('over');
+   row.ondrop=e=>{e.preventDefault();move(dragged,i);dragged=null;row.classList.remove('over')};
+   copy.append(element('small',c.subject+' · '+c.category),element('p',annotated(c)),element('p',c.answer,'muted'));copy.ondblclick=()=>edit(c);
+   const up=button('↑',()=>move(c,i-1)),down=button('↓',()=>move(c,i+1));up.disabled=i===0;down.disabled=i===cards.length-1;up.setAttribute('aria-label','Monter la fiche');down.setAttribute('aria-label','Descendre la fiche');
+   actions.append(up,down,button('Modifier',()=>edit(c)),button('Supprimer',()=>{if(confirm('Supprimer cette fiche ?')&&commit(cards.filter(x=>x!==c))&&editing===c)clearEditor()}));
+   row.append(grip,copy,actions);list.append(row);
+ });
+}
+function slug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+byId('exportBtn').onclick=()=>{
+ const parts=[...new Set(cards.map(c=>slug(c.subject)))].sort(),cats=new Set(cards.map(c=>c.category));
+ if(cats.size===1)parts.push(slug(cards[0].category));
+ const now=new Date(),pad=n=>String(n).padStart(2,'0'),stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'_'+pad(now.getHours())+'h'+pad(now.getMinutes())+'m'+pad(now.getSeconds());
+ const url=URL.createObjectURL(new Blob([JSON.stringify(cards,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=['fiches',...parts,cards.length+'q',stamp].join('_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+};
+byId('importBtn').onclick=()=>byId('file').click();
+byId('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const next=normalizeCards(JSON.parse(await file.text()));if(cards.length&&!confirm('Remplacer les fiches actuelles par les '+next.length+' fiches du fichier ?'))return;if(commit(next)){clearEditor();announce('Fiches importées.')}}catch{announce('Fichier invalide. Vérifie le format JSON.')}finally{e.target.value=''}};
+function view(test){byId('cardsView').hidden=test;byId('testView').hidden=!test;byId('tabCards').setAttribute('aria-current',test?'false':'page');byId('tabTest').setAttribute('aria-current',test?'page':'false');announce('');if(test&&needsSetup)setup()}
+byId('tabCards').onclick=()=>view(false);byId('tabTest').onclick=()=>view(true);
+const box=byId('testBox');
+function check(label,onChange){const l=element('label'),input=element('input');input.type='checkbox';input.checked=true;input.onchange=onChange;l.append(input,document.createTextNode(' '+label));return {l,input}}
+function setup(){
+ needsSetup=false;box.replaceChildren(element('h2','Préparer le test'));
+ if(!cards.length){box.append(element('p','Ajoute ou importe une fiche pour commencer.'),button('Ouvrir les fiches',()=>view(false)));return}
+ const options=[],count=element('p',undefined,'muted'),all=check('Toutes les catégories',()=>{options.forEach(o=>o.input.checked=all.input.checked);update()});
+ function selected(){return cards.filter(c=>options.some(o=>o.input.checked&&o.subject===c.subject&&o.category===c.category))}
+ const start=button('Commencer le test',()=>begin(selected(),1),'primary');
+ function update(){const n=options.filter(o=>o.input.checked).length;all.input.checked=n===options.length;all.input.indeterminate=n>0&&n<options.length;const size=selected().length;count.textContent=size+' question'+(size===1?'':'s')+' dans le test';start.disabled=!size}
+ box.append(all.l);
+ for(const subject of Object.keys(subjects)){const cats=new Set(cards.filter(c=>c.subject===subject).map(c=>c.category));if(!cats.size)continue;const group=element('fieldset');group.append(element('legend',subject));for(const category of cats){const item=check(category,update);options.push({subject,category,input:item.input});group.append(item.l)}box.append(group)}
+ box.append(count,start);update()
+}
+function begin(pool,n){round=[...pool];for(let i=round.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[round[i],round[j]]=[round[j],round[i]]}position=0;attempts=[];roundNumber=n;showQuestion()}
+function showQuestion(){
+ const c=round[position],form=element('form'),fields=[];
+ if(c.type==='cloze'){
+   const phrase=element('div',undefined,'cloze');let offset=0;
+   const parts=answers(c);
+   for(const gap of parseGaps(c).groups){
+     phrase.append(c.question.slice(offset,gap.start));
+     const len=gap.length,group=element('span',undefined,'gap'),field=element('input');
+     const hint=gapHint(parts[fields.length],len);
+     field.setAttribute('aria-label','Trou '+(fields.length+1)+' · '+hint);field.autocomplete='off';
+     field.style.setProperty('--width',Math.min(32,Math.max(4,len+2))+'ch');
+     group.append(field,element('small','('+hint+')'));phrase.append(group);fields.push(field);
+     offset=gap.end;
+   }
+   phrase.append(c.question.slice(offset));form.append(phrase);
+ }else{
+   const prompt=element('label',c.question),field=element('textarea');field.id='quizAnswer';prompt.htmlFor=field.id;
+   form.append(prompt,field);fields.push(field);
+ }
+ form.append(element('button','Valider','primary'));
+ form.onsubmit=e=>{e.preventDefault();grade(fields.map(field=>field.value))};
+ box.replaceChildren(element('small',(roundNumber===2?'Deuxième quiz':'Test')+' · Question '+(position+1)+' sur '+round.length),element('h2',c.category),form);fields[0].focus();
+}
+function normalize(s){return s.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').trim()}
+function grade(values){
+ const card=round[position],expected=card.type==='cloze'?answers(card):[card.answer];
+ const good=values.every((value,i)=>value.trim()&&normalize(value)===normalize(expected[i]));
+ const user=values.map(value=>value.trim()||'(vide)').join(', '),attempt={card,user,good};attempts.push(attempt);
+ const actions=element('div',undefined,'actions');function advance(){position++;if(position===round.length)finish();else showQuestion()}
+ actions.append(button(position+1===round.length?'Voir le résultat':'Continuer',advance,'primary'));
+ if(!good)actions.append(button('Compter comme juste',()=>{attempt.good=true;advance()}));
+ box.replaceChildren(element('h2',good?'Bonne réponse':'À revoir',good?'good':'bad'),element('strong',annotated(card)),element('small','Ta réponse'),element('p',user||'(vide)','response'),element('small','Réponse attendue'),element('p',card.answer,'response'),actions)
+}
+function finish(){
+ const missed=attempts.filter(x=>!x.good),right=round.length-missed.length;
+ box.replaceChildren(element('h2',roundNumber===2?'Résultat du deuxième quiz':'Résultat du test'),element('p',right+' / '+round.length,'score'));
+ if(missed.length&&roundNumber===1)box.append(button('Refaire mes erreurs ('+missed.length+')',()=>begin(missed.map(x=>x.card),2),'primary'));
+ box.append(button('Préparer un nouveau test',setup));
+ for(const a of attempts){const r=element('div',undefined,'review');r.append(element('small',a.good?'Juste':'À revoir',a.good?'good':'bad'),element('p',annotated(a.card)),element('p','Ta réponse : '+(a.user||'(vide)'),'response'),element('p','Réponse attendue : '+a.card.answer,'response'));box.append(r)}
+}
+categories();renderList();
+</script></body></html>
